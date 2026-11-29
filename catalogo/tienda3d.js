@@ -129,7 +129,11 @@ function build(host, api) {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); g.add(mesh);
       loader.load(`catalogo/img/${p.k}.webp`, (t) => {
         t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-        const a = t.image.width / t.image.height; let w = SLOT_W * 0.86, h = w / a; if (h > SLOT_H) { h = SLOT_H; w = h * a; }
+        // mismo "peso visual" para todos: las fotos anchas pueden usar un poco más de ancho en vez de achicarse
+        const a = t.image.width / t.image.height, AREA = SLOT_W * 0.8 * SLOT_H * 0.95;
+        let h = Math.sqrt(AREA / a), w = h * a;
+        if (h > SLOT_H) { h = SLOT_H; w = h * a; }
+        if (w > SLOT_W * 1.3) { w = SLOT_W * 1.3; h = w / a; }
         mat.map = t; mat.needsUpdate = true; mesh.scale.set(w, h, 1); mesh.position.y = h / 2;
         it.ready = true; it.h = h; loaded++; progress();
       }, undefined, () => { loaded++; progress(); });
@@ -149,7 +153,7 @@ function build(host, api) {
           c.fillStyle = p.disp === 0 ? "#6b5634" : "#e8cf9c"; c.textAlign = "center"; c.font = "700 26px Montserrat, system-ui, sans-serif"; c.fillText(tag, w / 2, 42);
         });
         badge = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.06), new THREE.MeshBasicMaterial({ map: bt, transparent: true, toneMapped: false }));
-        badge.position.set(0, -0.15, 0.14); g.add(badge);
+        badge.position.set(0, 0.07, 0.16); g.add(badge);
       }
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(SLOT_W * 0.8, 0.12), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0 }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, 0.002, 0.02); g.add(shadow);
