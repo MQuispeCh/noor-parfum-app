@@ -130,6 +130,17 @@ nav button small{opacity:.55;font-weight:600;margin-left:3px}
 .grid{display:none;max-width:1100px;margin:18px auto 0;padding:0 16px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 body.gv .grid{display:grid}
 body.gv .stage,body.gv .info,body.gv .sub{display:none}
+/* ---------- Agotados ---------- */
+[hidden]{display:none!important}
+.item img.so{position:absolute;left:50%;bottom:24%;width:62%;height:auto;max-width:none;transform:translateX(-50%) rotate(-12deg);filter:drop-shadow(0 4px 10px #0004);opacity:.94}
+.card .im{position:relative}
+.card .im img.so{position:absolute;left:50%;top:50%;width:72%;max-height:none;transform:translate(-50%,-45%) rotate(-12deg);opacity:.94}
+.card .pr .pr-rep{font:700 9px Montserrat;letter-spacing:.1em;text-transform:uppercase;color:#b3121b;text-align:right;line-height:1.3;margin:0}
+.repo{margin:16px auto 0;max-width:420px;border:1.5px dashed #cd121c66;background:#fff4f3;border-radius:14px;padding:12px 14px;text-align:left}
+.repo b{display:block;color:#b3121b;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.repo span{display:block;margin-top:4px;font-size:13px;color:#4a4033;line-height:1.45}
+a.add{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.tagx.ped,.card .tg.ped{background:#b3121b;color:#fff}
 /* ---------- Reseñas ---------- */
 .rate{display:none;margin:10px auto 0;border:0;background:none;font:600 12px Montserrat;color:#5a4b33;cursor:pointer;align-items:center;gap:7px;padding:6px 10px;border-radius:999px}
 .rate.on{display:flex}
@@ -187,6 +198,9 @@ body.tv .stage,body.tv .info,body.tv .sub,body.tv .grid{display:none}
 .t3-opts button b{font-family:Cinzel,serif;font-size:14px;color:#16120d}
 .t3-opts button.on{border-color:#111;background:#111;color:#e8cf9c}.t3-opts button.on b{color:#fff}
 .t3-btns{display:grid;gap:8px;margin-top:12px}
+.t3-repo{margin-top:10px;border:1.5px dashed #cd121c66;background:#fff4f3;border-radius:12px;padding:8px 10px;font-size:12px;color:#4a4033}
+.t3-repo b{display:block;color:#b3121b;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+a.t3-add{text-decoration:none;text-align:center}
 .t3-add{border:0;background:#111;color:#e8cf9c;border-radius:999px;padding:14px;font:700 11px Montserrat;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .t3-more{border:1.5px solid #d9d1c3;background:none;border-radius:999px;padding:12px;font:700 11px Montserrat;letter-spacing:.1em;color:#3a332a;cursor:pointer;text-transform:uppercase}
 .t3-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px;color:#8b7a5f;cursor:pointer;width:36px;height:36px}
@@ -211,7 +225,6 @@ body.tv .stage,body.tv .info,body.tv .sub,body.tv .grid{display:none}
 .card .pr i{display:block;font:600 10px Montserrat;font-style:normal;color:#8b7a5f;letter-spacing:0;margin-top:2px}
 .card .pr button{width:34px;height:34px;border-radius:50%;border:0;background:#111;color:#e8cf9c;font-size:20px;line-height:1;cursor:pointer}
 .card .tg{position:absolute;top:10px;left:10px;background:#111;color:#e8cf9c;font-size:8px;font-weight:700;letter-spacing:.18em;padding:4px 8px;border-radius:999px}
-.tagx.ped,.card .tg.ped{background:#f1e7d3;color:#6b5634}
 .decx{font-size:11.5px;color:#7b6c55;margin-top:8px;line-height:1.45}
 .share{border:1.5px solid #d9d1c3;background:#fff;border-radius:999px;padding:13px 16px;font:700 11px Montserrat;letter-spacing:.1em;color:#3a332a;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .share svg{width:15px;height:15px}
@@ -352,7 +365,7 @@ async function mostrarRevision(){
    <h4 style="margin:14px 0 0">En el catálogo pero no en el inventario (${REVISION.sinInv.length})</h4>${li(REVISION.sinInv.map(esc))}`;
   $("rmod").classList.add("on");$("rmodin").querySelector(".x").onclick=()=>$("rmod").classList.remove("on");
 }
-const tagOf=p=>p.disp===0?"A PEDIDO":p.disp===1?"¡ÚLTIMA UNIDAD!":p.tag;
+const tagOf=p=>p.disp===0?"AGOTADO":p.disp===1?"¡ÚLTIMA UNIDAD!":p.tag;
 const BY={};P.forEach(p=>BY[p.k]=p);
 let list=[],act=0,els=[],sel={};
 let cart=[],cust={name:"",ent:"Delivery Guadalupe",dir:"",pago:"Yape"};
@@ -371,7 +384,7 @@ function build(c,keep){
   stage.classList.toggle("empty",!list.length);if(!list.length)info.innerHTML="";
   els=list.map((p,i)=>{
     const d=document.createElement("div");d.className="item";
-    d.innerHTML=`${tagOf(p)?`<span class="tagx${p.disp===0?" ped":""}">${tagOf(p)}</span>`:""}<img src="catalogo/img/${p.k}.webp" alt="${p.n}" draggable="false"><img class="ref" src="catalogo/img/${p.k}.webp" alt="" draggable="false">`;
+    d.innerHTML=`${tagOf(p)?`<span class="tagx${p.disp===0?" ped":""}">${tagOf(p)}</span>`:""}<img src="catalogo/img/${p.k}.webp" alt="${p.n}" draggable="false"><img class="ref" src="catalogo/img/${p.k}.webp" alt="" draggable="false">${p.disp===0?`<img class="so" src="catalogo/img/agotado.webp" alt="Agotado" draggable="false">`:""}`;
     d.onclick=()=>{if(!moved)go(i)};d.querySelector("img").onload=layout;
     stage.appendChild(d);return d;
   });
@@ -379,7 +392,7 @@ function build(c,keep){
 }
 function grid(){
   const g=$("grid");
-  g.innerHTML=list.length?list.map((p,i)=>`<div class="card" data-i="${i}" style="--t:${p.t}">${tagOf(p)?`<span class="tg${p.disp===0?" ped":""}">${tagOf(p)}</span>`:""}<div class="im"><img src="catalogo/img/${p.k}.webp" alt="${p.n}" loading="lazy"></div><b>${p.n}</b><small>${p.b} · ${p.ml}</small>${REV[p.k]?`<span class="st">${starsTxt(REV[p.k].avg)} <small>(${REV[p.k].n})</small></span>`:""}<div class="pr"><span>S/ ${p.p}${p.o.length>1?`<i class="dc">Decant desde S/ ${Math.min(...p.o.map(o=>o.p))}</i>`:""}</span><button data-add="${p.k}" aria-label="Agregar ${p.n}">+</button></div></div>`).join(""):`<div class="gempty">No encontramos ese perfume. Prueba con otro nombre.</div>`;
+  g.innerHTML=list.length?list.map((p,i)=>`<div class="card" data-i="${i}" style="--t:${p.t}">${tagOf(p)?`<span class="tg${p.disp===0?" ped":""}">${tagOf(p)}</span>`:""}<div class="im"><img src="catalogo/img/${p.k}.webp" alt="${p.n}" loading="lazy">${p.disp===0?`<img class="so" src="catalogo/img/agotado.webp" alt="Agotado">`:""}</div><b>${p.n}</b><small>${p.b} · ${p.ml}</small>${REV[p.k]?`<span class="st">${starsTxt(REV[p.k].avg)} <small>(${REV[p.k].n})</small></span>`:""}<div class="pr"><span>S/ ${p.p}${p.o.length>1?`<i class="dc">Decant desde S/ ${Math.min(...p.o.map(o=>o.p))}</i>`:""}</span>${p.disp===0?`<small class="pr-rep">Pronta<br>reposición</small>`:`<button data-add="${p.k}" aria-label="Agregar ${p.n}">+</button>`}</div></div>`).join(""):`<div class="gempty">No encontramos ese perfume. Prueba con otro nombre.</div>`;
 }
 $("grid").onclick=e=>{const a=e.target.closest("[data-add]");if(a){add(a.dataset.add,"f");return}const c=e.target.closest(".card");if(!c)return;setView("s");go(+c.dataset.i);window.scrollTo({top:stage.offsetTop-90,behavior:"smooth"})};
 let T3=null,T3p=null;
@@ -387,7 +400,7 @@ function setView(v){document.body.classList.toggle("gv",v==="g");document.body.c
   if(v==="t")abrirTienda();else if(T3)T3.pause()}
 /* Tienda 3D: se descarga solo cuando el cliente la abre */
 function abrirTienda(k){
-  T3p=T3p||import("./catalogo/tienda3d.js?v=20261119c").then(m=>m.start($("t3host"),{P,add,tagOf,rating:k=>rateLine(k),
+  T3p=T3p||import("./catalogo/tienda3d.js?v=20261128a").then(m=>m.start($("t3host"),{P,add,tagOf,rating:k=>rateLine(k),avisoUrl:p=>wa(`Hola Noor Parfum 👋 Quiero que me avisen cuando llegue el ${p.n} (${p.b}). ¡Gracias!`),
     verDetalle:kk=>{setNav("all");cat="all";if(qs){$("q").value="";qs="";$("srch").classList.remove("has");T3&&T3.filter(()=>true)}setView("s");build("all");const i=list.findIndex(p=>p.k===kk);if(i>=0)go(i);window.scrollTo({top:stage.offsetTop-90,behavior:"smooth"})},
     sinWebGL:()=>{$("vt").remove();setView("s");toast("Tu celular no puede abrir la tienda 3D")}}));
   T3p.then(t=>{if(!t)return;T3=t;T3.resume();if(qs.trim()){const w=norm(qs.trim()).split(/\s+/);T3.filter(p=>w.every(x=>hay(p).includes(x)))}if(k)T3.goProduct(k)}).catch(e=>{console.error(e);T3p=null;setView("s");toast("No se pudo abrir la tienda 3D")});
@@ -421,9 +434,10 @@ function render(){
   info.innerHTML=`<div class="count">${String(act+1).padStart(2,"0")} / ${String(list.length).padStart(2,"0")}</div>
   <h1>${p.n}</h1><div class="brand">${p.b} · ${p.ml}</div>${rateLine(p.k)}
   ${opts||`<div class="price">S/ ${p.p}</div>`}${notes}<div class="use">${p.use}</div>${dec}
-  <div class="btns"><button class="add" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>AGREGAR AL PEDIDO</button><a class="solo" href="${wa(msg)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.1c-.24.68-1.42 1.31-1.96 1.36-.5.05-1.13.07-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2.01.89 2.16.07.14.12.31.02.5-.1.19-.14.31-.29.48l-.43.5c-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.92-1.13.19-.29.38-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.21.55.33.07.12.07.7-.17 1.38z"/></svg>PEDIR SOLO ESTE</a><button class="share" id="shr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/></svg>COMPARTIR</button></div>${REV[p.k]?`<div class="revs"><h4>LO QUE DICEN</h4>${REV[p.k].list.slice(0,2).map(r=>rvHTML(r)).join("")}${REV[p.k].n>2?`<button class="prate" data-rk="${p.k}">Ver las ${REV[p.k].n} reseñas</button>`:""}</div>`:""}`;
+  ${p.disp===0?`<div class="repo"><b>Agotado · Pronta reposición</b><span>Estamos reponiendo este perfume. Escríbenos y te avisamos apenas llegue.</span></div>`:""}<div class="btns">${p.disp===0?`<a class="add" id="aviso" href="${wa(`Hola Noor Parfum 👋 Quiero que me avisen cuando llegue el ${p.n} (${p.b}). ¡Gracias!`)}" target="_blank" rel="noopener">AVÍSAME CUANDO LLEGUE</a>`:""}<button class="add" id="add"${p.disp===0?" hidden":""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>AGREGAR AL PEDIDO</button><a class="solo" href="${wa(msg)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.1c-.24.68-1.42 1.31-1.96 1.36-.5.05-1.13.07-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2.01.89 2.16.07.14.12.31.02.5-.1.19-.14.31-.29.48l-.43.5c-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.92-1.13.19-.29.38-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.21.55.33.07.12.07.7-.17 1.38z"/></svg>PEDIR SOLO ESTE</a><button class="share" id="shr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/></svg>COMPARTIR</button></div>${REV[p.k]?`<div class="revs"><h4>LO QUE DICEN</h4>${REV[p.k].list.slice(0,2).map(r=>rvHTML(r)).join("")}${REV[p.k].n>2?`<button class="prate" data-rk="${p.k}">Ver las ${REV[p.k].n} reseñas</button>`:""}</div>`:""}`;
   info.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{sel[p.k]=b.dataset.o;render()});
   $("add").onclick=()=>add(p.k,o.id);
+  if(p.disp===0)info.querySelector(".solo")?.setAttribute("hidden","");
   $("shr").onclick=async()=>{const u=location.href.split("#")[0]+"#"+p.k,t=`${p.n} · S/ ${o.p} en Noor Parfum`;
     try{if(navigator.share){await navigator.share({title:t,text:t,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
     try{await navigator.clipboard.writeText(t+"\n"+u);toast("✓ Enlace copiado")}catch(e){window.open(wa(t+"\n"+u),"_blank")}};
@@ -442,6 +456,7 @@ $("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;setNav(b.da
 window.addEventListener("resize",layout);
 /* ---------- carrito ---------- */
 function add(k,o){
+  if(BY[k]&&BY[k].disp===0){toast(`${BY[k].n} está agotado · pronta reposición`);return}
   const l=cart.find(x=>x.k===k&&x.o===o);if(l)l.q++;else cart.push({k,o,q:1});
   save();paint();const p=BY[k];toast(`✓ ${p.n} agregado`);
   const b=$("bar");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");

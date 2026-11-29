@@ -88,6 +88,7 @@ function build(host, api) {
     g.fillStyle = r; g.fillRect(0, 0, w, h);
   });
   const loader = new THREE.TextureLoader();
+  const stampTex = loader.load("catalogo/img/agotado.webp"); stampTex.colorSpace = THREE.SRGBColorSpace;
   const shadowTex = canvasTex(256, 64, (g, w, h) => { g.scale(1, h / w); const r = g.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); r.addColorStop(0, "rgba(0,0,0,.75)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   const pickables = []; const items = [];
 
@@ -133,7 +134,7 @@ function build(host, api) {
         it.ready = true; it.h = h; loaded++; progress();
       }, undefined, () => { loaded++; progress(); });
       // etiqueta de precio
-      const tag = p.disp === 0 ? "A PEDIDO" : p.disp === 1 ? "ÚLTIMA UNIDAD" : "";
+      const tag = p.disp === 1 ? "ÚLTIMA UNIDAD" : "";
       const price = canvasTex(256, 72, (c, w, h) => {
         c.fillStyle = "rgba(11,11,13,.82)"; roundRect(c, 4, 6, w - 8, h - 12, 26); c.fill();
         c.strokeStyle = "rgba(212,175,124,.55)"; c.lineWidth = 2; c.stroke();
@@ -152,7 +153,12 @@ function build(host, api) {
       }
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(SLOT_W * 0.8, 0.12), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0 }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, 0.002, 0.02); g.add(shadow);
-      const it = { p, g, mesh, pt, shadow, badge, bay: bi, x, yaw, ready: false, h: SLOT_H, lift: 0, dim: 1 };
+      let stamp = null;
+      if (p.disp === 0) { // sello de agotado sobre la foto
+        stamp = new THREE.Mesh(new THREE.PlaneGeometry(SLOT_W * 0.62, SLOT_W * 0.62 * 261 / 333), new THREE.MeshBasicMaterial({ map: stampTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
+        stamp.position.set(0, SLOT_H * 0.45, 0.03); stamp.rotation.z = 0.2; g.add(stamp);
+      }
+      const it = { p, g, mesh, pt, shadow, stamp, badge, bay: bi, x, yaw, ready: false, h: SLOT_H, lift: 0, dim: 1 };
       // zona táctil del tamaño de todo el espacio del perfume (incluye su precio)
       const hit = new THREE.Mesh(new THREE.PlaneGeometry(SLOT_W * 0.96, SLOT_H + 0.16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
       hit.position.set(0, (SLOT_H + 0.16) / 2 - 0.13, 0.15); g.add(hit);
@@ -251,10 +257,11 @@ function build(host, api) {
         <div class="t3-tx"><small>${p.b} · ${p.ml}</small><h3>${p.n}</h3>${api.rating ? api.rating(p.k) : ""}
         ${p.o.length > 1 ? `<div class="t3-opts">${p.o.map((x) => `<button data-o="${x.id}" class="${x.id === o.id ? "on" : ""}">${x.l}<b>S/ ${x.p}</b></button>`).join("")}</div>` : `<div class="t3-pr">S/ ${p.p}</div>`}
         <p>${p.notes ? `<b>Notas:</b> ${p.notes.join(" · ")}` : p.desc || ""}</p>
-        <div class="t3-btns"><button class="t3-add">Agregar al pedido</button><button class="t3-more">Ver detalles</button></div></div>`;
+        ${p.disp === 0 ? `<div class="t3-repo"><b>Agotado · Pronta reposición</b>Te avisamos apenas llegue.</div>` : ""}
+        <div class="t3-btns">${p.disp === 0 ? `<a class="t3-add" href="${api.avisoUrl(p)}" target="_blank" rel="noopener">Avísame cuando llegue</a>` : `<button class="t3-add">Agregar al pedido</button>`}<button class="t3-more">Ver detalles</button></div></div>`;
       sheet.querySelector(".t3-x").onclick = closeSheet;
       sheet.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => { o = p.o.find((x) => x.id === b.dataset.o); paint(); }));
-      sheet.querySelector(".t3-add").onclick = () => api.add(p.k, o.id);
+      if (p.disp !== 0) sheet.querySelector(".t3-add").onclick = () => api.add(p.k, o.id);
       sheet.querySelector(".t3-more").onclick = () => api.verDetalle(p.k);
     };
     paint(); sheet.classList.add("on");
@@ -269,7 +276,7 @@ function build(host, api) {
     if (first && items.some((i) => i.dimGoal < 1)) { snapTo(first.bay); showWall(); }
   }
   function goCat(c) { const bi = BAYS.findIndex((b) => b.c === c); if (bi >= 0) { closeSheet(); snapTo(bi); showWall(); } }
-  function goProduct(k) { const it = items.find((i) => i.p.k === k); if (it) { view.yaw = goal.yaw = it.bay * STEP; openSheet(it); } }
+  function goProduct(k) { const it = items.find((i) => i.p.k === k); if (it) { view.yaw = goal.yaw = it.bay * STEP; showWall(); openSheet(it); } }
 
   /* ---------- animación ---------- */
   let raf = 0, on = true, t0 = performance.now(), intro = still ? 1 : 0;
@@ -288,7 +295,7 @@ function build(host, api) {
       it.g.position.y = it.y0 + it.lift; it.g.scale.setScalar(1 + it.lift * 0.9);
       it.dim += ((it.dimGoal ?? 1) - it.dim) * k;
       const a = (it.ready ? 1 : 0) * it.dim * ease(Math.min(1, intro * 1.4));
-      it.mesh.material.opacity = a; it.shadow.material.opacity = a * 0.55; it.pt.material.opacity = a; if (it.badge) it.badge.material.opacity = a;
+      it.mesh.material.opacity = a; it.shadow.material.opacity = a * 0.55; if (it.stamp) it.stamp.material.opacity = a * 0.95; it.pt.material.opacity = a; if (it.badge) it.badge.material.opacity = a;
     }
     key.intensity = 18 * ease(intro);
     placeCam();
