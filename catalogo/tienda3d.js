@@ -130,10 +130,12 @@ function build(host, api) {
       loader.load(`catalogo/img/${p.k}.webp`, (t) => {
         t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
         // mismo "peso visual" para todos: las fotos anchas pueden usar un poco más de ancho en vez de achicarse
-        const a = t.image.width / t.image.height, AREA = SLOT_W * 0.8 * SLOT_H * 0.95;
+        // los sets y packs traen la caja completa en la foto: se muestran un poco más grandes
+        const big = p.c === "sets" || p.c === "navidad", k = big ? 1.12 : 1;
+        const a = t.image.width / t.image.height, AREA = SLOT_W * 0.8 * SLOT_H * 0.95 * k * k;
         let h = Math.sqrt(AREA / a), w = h * a;
-        if (h > SLOT_H) { h = SLOT_H; w = h * a; }
-        if (w > SLOT_W * 1.3) { w = SLOT_W * 1.3; h = w / a; }
+        if (h > SLOT_H * k) { h = SLOT_H * k; w = h * a; }
+        if (w > SLOT_W * 1.3 * k) { w = SLOT_W * 1.3 * k; h = w / a; }
         mat.map = t; mat.needsUpdate = true; mesh.scale.set(w, h, 1); mesh.position.y = h / 2;
         it.ready = true; it.h = h; loaded++; progress();
       }, undefined, () => { loaded++; progress(); });
