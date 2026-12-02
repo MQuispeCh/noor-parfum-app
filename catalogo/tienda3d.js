@@ -14,7 +14,7 @@ const BAYS = [
 const GOLD = 0xd4af7c, INK = 0x0b0b0d;
 const N = BAYS.length, STEP = (Math.PI * 2) / N;
 const BAY_W = 3.6, APO = BAY_W / (2 * Math.tan(Math.PI / N)); // distancia del centro a cada pared
-const SHELF_Y = [0.42, 1.04, 1.66], COLS = 4, SLOT_W = 0.78, SLOT_H = 0.45;
+const SHELF_Y = [0.42, 1.04, 1.66], SLOT_H = 0.45;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 
@@ -118,7 +118,9 @@ function build(host, api) {
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3 * 220 / 1024), new THREE.MeshBasicMaterial({ map: sign, transparent: true })); sg.position.set(0, 2.5, -APO + 0.02); grp.add(sg);
 
     // productos de esta categoría
-    const L = api.P.filter((p) => p.c === B.c).slice(0, COLS * SHELF_Y.length);
+    // todas las fichas de la categoría: si son más de 12, se usan más columnas (las fotos se achican un poco)
+    const L = api.P.filter((p) => p.c === B.c);
+    const COLS = Math.max(4, Math.ceil(L.length / SHELF_Y.length)), SLOT_W = Math.min(0.78, (BAY_W * 0.9) / COLS);
     const rows = Math.ceil(L.length / COLS);
     L.forEach((p, i) => {
       const row = Math.floor(i / COLS), inRow = Math.min(COLS, L.length - row * COLS), col = i % COLS;
@@ -127,7 +129,7 @@ function build(host, api) {
       const g = new THREE.Group(); g.position.set(x, shelf + 0.018, -APO + 0.2); grp.add(g);
       const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, depthWrite: true, toneMapped: false, opacity: 0 });
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); g.add(mesh);
-      loader.load(`catalogo/img/${p.k}.webp`, (t) => {
+      const onTex = (t) => {
         t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
         // mismo "peso visual" para todos: las fotos anchas pueden usar un poco más de ancho en vez de achicarse
         // los sets y packs traen la caja completa en la foto: se muestran un poco más grandes
@@ -138,7 +140,9 @@ function build(host, api) {
         if (w > SLOT_W * 1.3 * k) { w = SLOT_W * 1.3 * k; h = w / a; }
         mat.map = t; mat.needsUpdate = true; mesh.scale.set(w, h, 1); mesh.position.y = h / 2;
         it.ready = true; it.h = h; loaded++; progress();
-      }, undefined, () => { loaded++; progress(); });
+      };
+      // si el producto aún no tiene foto, se muestra el frasco provisional con el logo
+      loader.load(`catalogo/img/${p.k}.webp`, onTex, undefined, () => loader.load("catalogo/img/sin-foto.webp", onTex, undefined, () => { loaded++; progress(); }));
       // etiqueta de precio
       const tag = p.disp === 1 ? "ÚLTIMA UNIDAD" : "";
       const price = canvasTex(256, 72, (c, w, h) => {
