@@ -179,7 +179,7 @@ function inventario(P){
   if(S.fcat)L=L.filter(p=>p.categoria===S.fcat);
   if(S.fstock==='con')L=L.filter(p=>p.disp>0);if(S.fstock==='sin')L=L.filter(p=>p.disp<=0);
   const cats=[...new Set(Object.values(P).map(p=>p.categoria))].sort();
-  const rows=L.map(p=>`<tr><td class="hide-m muted">${esc(p.id)}</td><td><b>${esc(p.nombre)}</b><div class="small muted">${p.esPack?'Pack: '+p.componentes.map(c=>esc(P[c.codigo]?.nombre||c.codigo)+(c.cant>1?' ×'+c.cant:'')).join(' + ')+` · normal ${PEN0(p.normal)}`:`${esc(p.marca)} · ${esc(p.para||'')}${p.ml?' · '+p.ml+' ml':''}`}</div></td>
+  const rows=L.map(p=>`<tr><td class="hide-m muted">${esc(p.id)}</td><td><b>${esc(p.nombre)}</b>${S.prod[p.id]?.foto?' <span class="small muted" title="Tiene foto para el catálogo">📷</span>':''}<div class="small muted">${p.esPack?'Pack: '+p.componentes.map(c=>esc(P[c.codigo]?.nombre||c.codigo)+(c.cant>1?' ×'+c.cant:'')).join(' + ')+` · normal ${PEN0(p.normal)}`:`${esc(p.marca)} · ${esc(p.para||'')}${p.ml?' · '+p.ml+' ml':''}`}</div></td>
    <td class="r"><b>${p.disp}</b>${p.separado?`<div class="small muted">+${p.separado} separado</div>`:''}${p.esPack?'':`<div class="small muted hide-m">de ${p.comprado}</div>`}</td><td>${pill(p.estado)}</td>
    <td class="r">${PEN(p.precio)}</td><td class="r hide-m">${PEN(p.costo)}</td><td class="r hide-m">${p.precio?Math.round((p.precio-p.costo)/p.precio*100)+'%':'—'}</td>
    <td class="r hide-m">${PEN(p.ingresos)}</td><td class="r"><button class="btn sm" data-a="${p.esPack?'editpack':'editp'}" data-id="${esc(p.id)}">Editar</button></td></tr>`).join('');
@@ -272,7 +272,7 @@ function instrucciones(){
    <div class="box"><h3>Cobrar una deuda</h3><ol><li>Entra a <b>Por cobrar</b>. Las deudas están agrupadas por cliente.</li><li>Toca <b>Recordar por WhatsApp</b>: se abre WhatsApp con el mensaje y el saldo listos para enviar.</li><li>Cuando te paguen, toca <b>Registrar pago</b> y escribe el monto.</li></ol></div>
    <div class="box"><h3>Separados y encargos</h3><ol><li>En <b>Separados › + Nuevo separado</b> registra al cliente, el perfume y el adelanto (tu regla: 50%).</li><li>Si el perfume está en stock, queda apartado y nadie más lo puede vender. Si no hay, márcalo como <b>Encargo</b>.</li><li>Con <b>Abono</b> registras pagos parciales; con <b>WhatsApp</b> le avisas cuánto le falta.</li><li>Al entregarlo toca <b>Entregar</b>: se convierte en venta y, si aún debe algo, pasa a Por cobrar.</li><li>Si el cliente se arrepiente, <b>Cancelar</b> registra cuánto le devolviste.</li></ol></div>
    <div class="box"><h3>Catálogo para clientes</h3><p>La dirección <b>…/noor-parfum-app/catalogo.html</b> es pública: vitrina con fotos, notas y precios, buscador, carrito y pedido por WhatsApp. El stock sale solo de esta app: si un perfume se queda en 1 aparece “¡Última unidad!” y si llega a 0 aparece “A pedido”. Cada perfume tiene su propio link para compartir (botón Compartir). Ponla en la biografía de Instagram y TikTok.</p></div>
-   <div class="box"><h3>Catálogo automático</h3><p>El catálogo para clientes toma de esta app el <b>precio del frasco</b> y el <b>stock</b>. Si registras un producto nuevo con stock, aparece solo en el catálogo con la etiqueta “Nuevo” (en Para él, Para ella o Unisex según el campo “Para”).</p><p class="small muted">Para ver qué tomó y qué fotos faltan, abre <b>…/catalogo.html?revisar</b>. Mientras no tenga foto, se muestra un frasco provisional con el logo.</p></div>
+   <div class="box"><h3>Catálogo automático</h3><p>El catálogo para clientes toma de esta app el <b>precio del frasco</b> y el <b>stock</b>. Si registras un producto nuevo con stock, aparece solo en el catálogo con la etiqueta “Nuevo” (en Para él, Para ella o Unisex según el campo “Para”).</p><p><b>Foto:</b> en <b>Inventario › Editar</b> toca <b>Subir foto</b> (mejor con fondo blanco: la app lo quita sola). Al guardar aparece en el catálogo y en la Tienda 3D. Los productos con foto propia llevan 📷.</p><p class="small muted">Para ver qué tomó el catálogo y qué fotos faltan, abre <b>…/catalogo.html?revisar</b>. Mientras no tenga foto, se muestra un frasco provisional con el logo.</p></div>
    <div class="box"><h3>Reseñas</h3><ol><li>Unos días después de la entrega, en <b>Ventas</b> toca <b>Pedir reseña</b> en esa venta: se abre WhatsApp con el mensaje y un link único.</li><li>El cliente elige las estrellas y, si quiere, deja un comentario. Se publica sola en el catálogo como <b>compra verificada</b>.</li><li>En la pestaña <b>Reseñas</b> respóndelas: tu respuesta también se ve en el catálogo.</li></ol><p class="small muted">Oculta una reseña solo si es ofensiva o spam. Cada link sirve una sola vez, así nadie puede inventar opiniones.</p></div>
    <div class="box"><h3>Tarjeta de fidelidad</h3><ol><li>En <b>Tarjetas › + Nueva tarjeta</b> pon el nombre y el celular del cliente.</li><li>Toca <b>Enviar tarjeta</b>: le llega por WhatsApp el link de su tarjeta virtual. No necesita descargar nada.</li><li>Cada vez que registres una venta con ese celular, se suman sellos según la regla que elijas en <b>Reglas</b>: 1 por compra o 1 por cada perfume o set (los body spray y decants no suman).</li><li>Cuando llegue a un premio, aparece <b>Premio listo</b>: avísale por WhatsApp y, al dárselo, toca <b>Entregar</b>.</li></ol><p class="small muted">Si un cliente tiene sellos de más, toca <b>Revisar sellos</b>: ves qué ventas los dieron y puedes quitar o sumar uno con su motivo. El cliente no recibe ningún aviso.</p></div>
    <div class="box"><h3>Packs de regalo</h3><p>Un pack junta varios productos con un precio especial (ej. perfume + body spray). No tiene stock propio: la app calcula cuántos puedes armar con lo que hay. Al venderlo, se descuenta cada producto y el cobro se reparte entre ellos. Se crean en <b>Inventario › + Nuevo pack</b>.</p></div>
@@ -671,8 +671,39 @@ function formPct(){
       save(()=>api.set('ajustes','socios',{pct:o}),'Porcentajes guardados',$('pc-e'))};
   });
 }
+/* ---------- foto del producto para el catálogo ---------- */
+// Achica la foto, quita el fondo blanco (opcional) y recorta los bordes vacíos. Devuelve {blob, url} listo para subir.
+async function prepararFoto(file,quitarFondo){
+  const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('No se pudo leer la imagen'));i.src=URL.createObjectURL(file)});
+  const k=Math.min(1,1000/Math.max(img.width,img.height)),W=Math.round(img.width*k),H=Math.round(img.height*k);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(img,0,0,W,H);
+  const D=g.getImageData(0,0,W,H),d=D.data;
+  if(quitarFondo){ // relleno desde los bordes: borra solo el blanco que toca el borde (no el blanco de la caja)
+    const claro=p=>{const r=d[p*4],gg=d[p*4+1],b=d[p*4+2],mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);return mn>236&&mx-mn<18};
+    const vis=new Uint8Array(W*H),st=[];
+    const push=p=>{if(!vis[p]&&claro(p)){vis[p]=1;st.push(p)}};
+    for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+    while(st.length){const p=st.pop(),x=p%W,y=(p/W)|0;if(x>0)push(p-1);if(x<W-1)push(p+1);if(y>0)push(p-W);if(y<H-1)push(p+W)}
+    for(let p=0;p<W*H;p++)if(vis[p])d[p*4+3]=0;
+    for(let p=0;p<W*H;p++)if(!vis[p]){const x=p%W,y=(p/W)|0;if((x>0&&vis[p-1])||(x<W-1&&vis[p+1])||(y>0&&vis[p-W])||(y<H-1&&vis[p+W]))d[p*4+3]=110}
+    g.putImageData(D,0,0);
+  }
+  let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>28){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0){x0=0;y0=0;x1=W-1;y1=H-1}
+  const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;out.getContext('2d').drawImage(cv,x0,y0,out.width,out.height,0,0,out.width,out.height);
+  let blob=await new Promise(r=>out.toBlob(r,'image/webp',0.88));
+  if(!blob||blob.type!=='image/webp')blob=await new Promise(r=>out.toBlob(r,'image/png')); // Safari antiguo no genera webp
+  return{blob,url:URL.createObjectURL(blob)};
+}
+async function subirFoto(codigo,blob){
+  const ext=blob.type==='image/webp'?'webp':'png',path=`productos/${codigo}-${Date.now()}.${ext}`;
+  const {error}=await S.sb.storage.from('catalogo').upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false});
+  if(error)throw new Error(/bucket|not found/i.test(error.message)?'Falta activar las fotos: ejecuta supabase/007_fotos_catalogo.sql en Supabase.':error.message);
+  return S.sb.storage.from('catalogo').getPublicUrl(path).data.publicUrl;
+}
 function formProd(id){
   const p=id?S.prod[id]:null;const ids=Object.keys(S.prod).map(k=>+k.replace(/\D/g,'')||0);const next='P'+String(Math.max(0,...ids)+1).padStart(2,'0');
+  let nueva=null,borrar=false,archivo=null;
   open(`<h3>${p?'Editar producto':'Nuevo producto'}</h3><form class="f" onsubmit="return false">
    <label class="full">Nombre<input id="p-n" value="${esc(p?.nombre||'')}"></label>
    <label>Marca<input id="p-m" value="${esc(p?.marca||'')}"></label>
@@ -680,12 +711,27 @@ function formProd(id){
    <label>Para${sel('p-pa',['Varones','Damas','Unisex'],p?.para||'Unisex')}</label>
    <label>ml<input id="p-ml" type="number" min="0" value="${esc(p?.ml??100)}"></label>
    <label>Precio de venta (S/)<input id="p-pr" type="number" min="0" step="0.01" value="${esc(p?.precio??'')}"></label>
-   <label>Stock mínimo<input id="p-sm" type="number" min="0" value="${esc(p?.stockMin??1)}"></label></form><div class="err" id="p-e"></div>
+   <label>Stock mínimo<input id="p-sm" type="number" min="0" value="${esc(p?.stockMin??1)}"></label>
+   <label class="full">Descripción para el catálogo (opcional)<input id="p-d" value="${esc(p?.descripcion||'')}" placeholder="Ej. Notas de vainilla, ámbar y oud"></label>
+   <div class="full fotobox"><div class="small muted" style="font-weight:600;margin-bottom:6px">Foto para el catálogo</div>
+    <div class="fotorow"><div class="fotoprev" id="p-fp">${p?.foto?`<img src="${esc(p.foto)}" alt="">`:'<span>Sin foto propia<br><small>usa la del catálogo si existe</small></span>'}</div>
+    <div class="fotoacts"><label class="btn sm" style="cursor:pointer">${p?.foto?'Cambiar foto':'Subir foto'}<input id="p-f" type="file" accept="image/*" hidden></label>
+     <label class="chk small"><input type="checkbox" id="p-fb" checked> Quitar fondo blanco</label>
+     ${p?.foto?'<button type="button" class="btn sm" id="p-fx">Quitar foto</button>':''}
+     <div class="small muted">Usa una foto con fondo blanco y la caja con el frasco, como las del catálogo.</div></div></div></div>
+   </form><div class="err" id="p-e"></div>
    <div class="acts"><button class="btn" data-x>Cancelar</button><button class="btn pri" id="p-s">Guardar</button></div>`,ov=>{
     const $=$in(ov);
+    const procesar=async()=>{if(!archivo)return;$('p-fp').innerHTML='<span>Preparando…</span>';
+      try{nueva=await prepararFoto(archivo,$('p-fb').checked);borrar=false;$('p-fp').innerHTML=`<img src="${nueva.url}" alt="">`}catch(e){nueva=null;$('p-fp').innerHTML='<span>No se pudo leer la foto</span>'}};
+    $('p-f').onchange=e=>{archivo=e.target.files[0]||null;procesar()};
+    $('p-fb').onchange=procesar;
+    if(p?.foto)$('p-fx').onclick=()=>{borrar=true;nueva=null;archivo=null;$('p-fp').innerHTML='<span>Se quitará al guardar</span>'};
     $('p-s').onclick=()=>{const n=$('p-n').value.trim();if(!n)return $('p-e').textContent='Escribe el nombre del producto.';
-      const d={codigo:id||next,nombre:n,marca:$('p-m').value.trim(),categoria:$('p-c').value,para:$('p-pa').value,ml:+$('p-ml').value||0,precio:+$('p-pr').value||0,stockMin:+$('p-sm').value||0};
-      save(()=>api.set('productos',id||next,d),p?'Producto actualizado':'Producto creado',$('p-e'))};
+      const cod=id||next;
+      const d={...(p||{}),codigo:cod,nombre:n,marca:$('p-m').value.trim(),categoria:$('p-c').value,para:$('p-pa').value,ml:+$('p-ml').value||0,precio:+$('p-pr').value||0,stockMin:+$('p-sm').value||0,descripcion:$('p-d').value.trim()};
+      if(borrar)delete d.foto;
+      save(async()=>{if(nueva){$('p-s').textContent='Subiendo foto…';d.foto=await subirFoto(cod,nueva.blob)}await api.set('productos',cod,d)},p?'Producto actualizado':'Producto creado',$('p-e'))};
   });
 }
 function formPack(id){

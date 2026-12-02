@@ -87,7 +87,7 @@ function build(host, api) {
     r.addColorStop(0, "rgba(255,214,150,.42)"); r.addColorStop(0.55, "rgba(212,175,124,.12)"); r.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = r; g.fillRect(0, 0, w, h);
   });
-  const loader = new THREE.TextureLoader();
+  const loader = new THREE.TextureLoader(); loader.setCrossOrigin("anonymous");
   const stampTex = loader.load("catalogo/img/agotado.webp"); stampTex.colorSpace = THREE.SRGBColorSpace;
   const shadowTex = canvasTex(256, 64, (g, w, h) => { g.scale(1, h / w); const r = g.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); r.addColorStop(0, "rgba(0,0,0,.75)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   const pickables = []; const items = [];
@@ -142,7 +142,7 @@ function build(host, api) {
         it.ready = true; it.h = h; loaded++; progress();
       };
       // si el producto aún no tiene foto, se muestra el frasco provisional con el logo
-      loader.load(`catalogo/img/${p.k}.webp`, onTex, undefined, () => loader.load("catalogo/img/sin-foto.webp", onTex, undefined, () => { loaded++; progress(); }));
+      loader.load(api.imgOf ? api.imgOf(p) : `catalogo/img/${p.k}.webp`, onTex, undefined, () => loader.load("catalogo/img/sin-foto.webp", onTex, undefined, () => { loaded++; progress(); }));
       // etiqueta de precio
       const tag = p.disp === 1 ? "ÚLTIMA UNIDAD" : "";
       const price = canvasTex(256, 72, (c, w, h) => {
@@ -263,7 +263,7 @@ function build(host, api) {
     const p = it.p; let o = p.o[0];
     const paint = () => {
       sheet.innerHTML = `<button class="t3-x" aria-label="Cerrar">×</button>
-        <img src="catalogo/img/${p.k}.webp" alt="">
+        <img src="${api.imgOf ? api.imgOf(p) : `catalogo/img/${p.k}.webp`}" alt="">
         <div class="t3-tx"><small>${p.b} · ${p.ml}</small><h3>${p.n}</h3>${api.rating ? api.rating(p.k) : ""}
         ${p.o.length > 1 ? `<div class="t3-opts">${p.o.map((x) => `<button data-o="${x.id}" class="${x.id === o.id ? "on" : ""}">${x.l}<b>S/ ${x.p}</b></button>`).join("")}</div>` : `<div class="t3-pr">S/ ${p.p}</div>`}
         <p>${p.notes ? `<b>Notas:</b> ${p.notes.join(" · ")}` : p.desc || ""}</p>

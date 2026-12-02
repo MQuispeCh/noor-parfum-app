@@ -326,6 +326,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 /* ---------- Sincronía con el inventario de la app ----------
    El inventario manda: el precio del frasco y el stock salen de la app, y los productos nuevos
    que tengan stock aparecen solos (con foto si existe catalogo/img/<código>.webp, si no, con una foto provisional). */
+/* foto: la subida desde la app manda; si no hay, la del catálogo; si tampoco, la provisional */
+const imgOf=p=>p.img||`catalogo/img/${p.k}.webp`;
 const REVISION={nuevos:[],precios:[],sinInv:[],enlazados:[]};
 const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 function catDe(d){const cat=d.categoria||"Perfume";if(cat!=="Perfume")return "sets";return d.para==="Varones"?"el":d.para==="Damas"?"ella":"unisex"}
@@ -338,6 +340,7 @@ function sincronizar(rows){
     if(id){COD[p.k]=id;usados.add(id);REVISION.enlazados.push(`${p.n} ↔ ${INV[id].nombre} (${id})`)}}
   for(const k in COD)KEYOF[COD[k]]=k;
   for(const p of P){const c=COD[p.k];
+    if(c&&INV[c]&&INV[c].foto)p.img=INV[c].foto;
     if(c&&c in D){p.disp=D[c];const pr=+INV[c].precio||0;const f=p.o.find(o=>o.id==="f");
       if(pr>0&&f&&pr!==f.p){REVISION.precios.push(`${p.n}: S/ ${f.p} → S/ ${pr}`);f.p=pr;p.p=pr}}
     const cs=COMP[p.k];if(cs&&cs.every(x=>x in D))p.disp=Math.min(...cs.map(x=>D[x]));
@@ -347,19 +350,19 @@ function sincronizar(rows){
     if(usados.has(id)||KEYOF[id]||/^PK/i.test(id)||Array.isArray(d.componentes)&&d.componentes.length)continue;
     if(d.categoria==="Decant"||!(D[id]>0)||!(+d.precio>0))continue;
     const k=id.toLowerCase(),ml=+d.ml||0;
-    P.push({k,n:d.nombre||id,b:d.marca||"",ml:ml?ml+" ml":"",c:catDe(d),p:+d.precio,tag:"NUEVO",desc:d.descripcion||"",use:"",t:"#b7965d",o:[{id:"f",l:(d.categoria||"Perfume")==="Perfume"?(ml?`Frasco ${ml} ml`:"Frasco"):(d.categoria==="Set"?"Set":"Unidad"),p:+d.precio}],disp:D[id],auto:true});
+    P.push({img:d.foto||"",k,n:d.nombre||id,b:d.marca||"",ml:ml?ml+" ml":"",c:catDe(d),p:+d.precio,tag:"NUEVO",desc:d.descripcion||"",use:"",t:"#b7965d",o:[{id:"f",l:(d.categoria||"Perfume")==="Perfume"?(ml?`Frasco ${ml} ml`:"Frasco"):(d.categoria==="Set"?"Set":"Unidad"),p:+d.precio}],disp:D[id],auto:true});
     BY[k]=P[P.length-1];COD[k]=id;KEYOF[id]=k;REVISION.nuevos.push({k,n:d.nombre||id,id})}
   if(REVISION.nuevos.length){const nav=$("nav");nav.querySelectorAll("small").forEach(s=>s.remove());nav.querySelectorAll("button").forEach(b=>{const n=P.filter(p=>b.dataset.c==="all"||p.c===b.dataset.c).length;b.insertAdjacentHTML("beforeend",`<small>${n}</small>`)})}
   if(new URLSearchParams(location.search).has("revisar"))mostrarRevision();
 }
 /* Foto provisional si un producto aún no tiene la suya */
-document.addEventListener("error",e=>{const i=e.target;if(i.tagName==="IMG"&&/catalogo\/img\//.test(i.src)&&!/sin-foto/.test(i.src))i.src="catalogo/img/sin-foto.webp"},true);
+document.addEventListener("error",e=>{const i=e.target;if(i.tagName==="IMG"&&/catalogo\/img\/|\/storage\/v1\/object\/public\/catalogo\//.test(i.src)&&!/sin-foto/.test(i.src))i.src="catalogo/img/sin-foto.webp"},true);
 async function mostrarRevision(){
-  const falta=[];for(const x of REVISION.nuevos){try{const r=await fetch(`catalogo/img/${x.k}.webp`,{method:"HEAD"});if(!r.ok)falta.push(x)}catch(e){falta.push(x)}}
+  const falta=[];for(const x of REVISION.nuevos){if(BY[x.k]&&BY[x.k].img)continue;try{const r=await fetch(`catalogo/img/${x.k}.webp`,{method:"HEAD"});if(!r.ok)falta.push(x)}catch(e){falta.push(x)}}
   const li=a=>a.length?`<ul style="margin:6px 0 0;padding-left:18px">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:'<div style="color:#8b7a5f">Nada</div>';
   $("rmodin").innerHTML=`<button class="x" aria-label="Cerrar">×</button><h3>Revisión del catálogo</h3><p style="font-size:13px;color:#5a4b33">Lo que el catálogo tomó del inventario de la app.</p>
    <h4 style="margin:14px 0 0">Productos nuevos agregados (${REVISION.nuevos.length})</h4>${li(REVISION.nuevos.map(x=>esc(x.n)+" · "+x.id))}
-   <h4 style="margin:14px 0 0">Les falta foto (${falta.length})</h4>${li(falta.map(x=>esc(x.n)+` → <code>catalogo/img/${x.k}.webp</code>`))}
+   <h4 style="margin:14px 0 0">Les falta foto (${falta.length})</h4>${li(falta.map(x=>esc(x.n)+' → súbela en la app: Inventario › Editar'))}
    <h4 style="margin:14px 0 0">Precios tomados de la app (${REVISION.precios.length})</h4>${li(REVISION.precios.map(esc))}
    <h4 style="margin:14px 0 0">Enlazados por nombre (${REVISION.enlazados.length})</h4>${li(REVISION.enlazados.map(esc))}
    <h4 style="margin:14px 0 0">En el catálogo pero no en el inventario (${REVISION.sinInv.length})</h4>${li(REVISION.sinInv.map(esc))}`;
@@ -384,7 +387,7 @@ function build(c,keep){
   stage.classList.toggle("empty",!list.length);if(!list.length)info.innerHTML="";
   els=list.map((p,i)=>{
     const d=document.createElement("div");d.className="item";
-    d.innerHTML=`${tagOf(p)?`<span class="tagx${p.disp===0?" ped":""}">${tagOf(p)}</span>`:""}<img src="catalogo/img/${p.k}.webp" alt="${p.n}" draggable="false"><img class="ref" src="catalogo/img/${p.k}.webp" alt="" draggable="false">${p.disp===0?`<img class="so" src="catalogo/img/agotado.webp" alt="Agotado" draggable="false">`:""}`;
+    d.innerHTML=`${tagOf(p)?`<span class="tagx${p.disp===0?" ped":""}">${tagOf(p)}</span>`:""}<img src="${imgOf(p)}" alt="${p.n}" draggable="false"><img class="ref" src="${imgOf(p)}" alt="" draggable="false">${p.disp===0?`<img class="so" src="catalogo/img/agotado.webp" alt="Agotado" draggable="false">`:""}`;
     d.onclick=()=>{if(!moved)go(i)};d.querySelector("img").onload=layout;
     stage.appendChild(d);return d;
   });
@@ -392,7 +395,7 @@ function build(c,keep){
 }
 function grid(){
   const g=$("grid");
-  g.innerHTML=list.length?list.map((p,i)=>`<div class="card" data-i="${i}" style="--t:${p.t}">${tagOf(p)?`<span class="tg${p.disp===0?" ped":""}">${tagOf(p)}</span>`:""}<div class="im"><img src="catalogo/img/${p.k}.webp" alt="${p.n}" loading="lazy">${p.disp===0?`<img class="so" src="catalogo/img/agotado.webp" alt="Agotado">`:""}</div><b>${p.n}</b><small>${p.b} · ${p.ml}</small>${REV[p.k]?`<span class="st">${starsTxt(REV[p.k].avg)} <small>(${REV[p.k].n})</small></span>`:""}<div class="pr"><span>S/ ${p.p}${p.o.length>1?`<i class="dc">Decant desde S/ ${Math.min(...p.o.map(o=>o.p))}</i>`:""}</span>${p.disp===0?`<small class="pr-rep">Pronta<br>reposición</small>`:`<button data-add="${p.k}" aria-label="Agregar ${p.n}">+</button>`}</div></div>`).join(""):`<div class="gempty">No encontramos ese perfume. Prueba con otro nombre.</div>`;
+  g.innerHTML=list.length?list.map((p,i)=>`<div class="card" data-i="${i}" style="--t:${p.t}">${tagOf(p)?`<span class="tg${p.disp===0?" ped":""}">${tagOf(p)}</span>`:""}<div class="im"><img src="${imgOf(p)}" alt="${p.n}" loading="lazy">${p.disp===0?`<img class="so" src="catalogo/img/agotado.webp" alt="Agotado">`:""}</div><b>${p.n}</b><small>${p.b} · ${p.ml}</small>${REV[p.k]?`<span class="st">${starsTxt(REV[p.k].avg)} <small>(${REV[p.k].n})</small></span>`:""}<div class="pr"><span>S/ ${p.p}${p.o.length>1?`<i class="dc">Decant desde S/ ${Math.min(...p.o.map(o=>o.p))}</i>`:""}</span>${p.disp===0?`<small class="pr-rep">Pronta<br>reposición</small>`:`<button data-add="${p.k}" aria-label="Agregar ${p.n}">+</button>`}</div></div>`).join(""):`<div class="gempty">No encontramos ese perfume. Prueba con otro nombre.</div>`;
 }
 $("grid").onclick=e=>{const a=e.target.closest("[data-add]");if(a){add(a.dataset.add,"f");return}const c=e.target.closest(".card");if(!c)return;setView("s");go(+c.dataset.i);window.scrollTo({top:stage.offsetTop-90,behavior:"smooth"})};
 let T3=null,T3p=null;
@@ -400,7 +403,7 @@ function setView(v){document.body.classList.toggle("gv",v==="g");document.body.c
   if(v==="t")abrirTienda();else if(T3)T3.pause()}
 /* Tienda 3D: se descarga solo cuando el cliente la abre */
 function abrirTienda(k){
-  T3p=T3p||Promise.race([STOCK,new Promise(r=>setTimeout(r,6000))]).then(()=>import("./catalogo/tienda3d.js?v=20261202a")).then(m=>m.start($("t3host"),{P,add,tagOf,rating:k=>rateLine(k),avisoUrl:p=>wa(`Hola Noor Parfum 👋 Quiero que me avisen cuando llegue el ${p.n} (${p.b}). ¡Gracias!`),
+  T3p=T3p||Promise.race([STOCK,new Promise(r=>setTimeout(r,6000))]).then(()=>import("./catalogo/tienda3d.js?v=20261202b")).then(m=>m.start($("t3host"),{P,add,tagOf,imgOf,rating:k=>rateLine(k),avisoUrl:p=>wa(`Hola Noor Parfum 👋 Quiero que me avisen cuando llegue el ${p.n} (${p.b}). ¡Gracias!`),
     verDetalle:kk=>{setNav("all");cat="all";if(qs){$("q").value="";qs="";$("srch").classList.remove("has");T3&&T3.filter(()=>true)}setView("s");build("all");const i=list.findIndex(p=>p.k===kk);if(i>=0)go(i);window.scrollTo({top:stage.offsetTop-90,behavior:"smooth"})},
     sinWebGL:()=>{$("vt").remove();setView("s");toast("Tu celular no puede abrir la tienda 3D")}}));
   T3p.then(t=>{if(!t)return;T3=t;T3.resume();if(qs.trim()){const w=norm(qs.trim()).split(/\s+/);T3.filter(p=>w.every(x=>hay(p).includes(x)))}if(k)T3.goProduct(k)}).catch(e=>{console.error(e);T3p=null;setView("s");toast("No se pudo abrir la tienda 3D")});
@@ -475,7 +478,7 @@ function paint(){
     const b=bottles();
     const gift=!PROMO?"":b>=2?`<div class="gift ok">🎁 <b>¡Te llevas un body spray de REGALO!</b> Promo de noviembre por comprar 2 perfumes (hasta agotar regalos).</div>`
       :b===1?`<div class="gift">🎁 Agrega <b>1 perfume más</b> y llévate un <b>body spray de REGALO</b> (solo noviembre).</div>`:"";
-    db.innerHTML=cart.map((l,i)=>{const p=BY[l.k],o=opt(p,l.o);return `<div class="ln"><img src="catalogo/img/${p.k}.webp" alt=""><div class="t"><b>${p.n}</b><small>${o.l} · S/ ${o.p}</small></div><div class="q"><button data-i="${i}" data-d="-1">−</button><span>${l.q}</span><button data-i="${i}" data-d="1">+</button></div><div class="st">S/ ${o.p*l.q}</div></div>`}).join("")+gift+
+    db.innerHTML=cart.map((l,i)=>{const p=BY[l.k],o=opt(p,l.o);return `<div class="ln"><img src="${imgOf(p)}" alt=""><div class="t"><b>${p.n}</b><small>${o.l} · S/ ${o.p}</small></div><div class="q"><button data-i="${i}" data-d="-1">−</button><span>${l.q}</span><button data-i="${i}" data-d="1">+</button></div><div class="st">S/ ${o.p*l.q}</div></div>`}).join("")+gift+
     `<div class="fm"><div><label>TU NOMBRE</label><input id="fName" placeholder="Ej. María" value="${cust.name.replace(/"/g,"&quot;")}"></div>
     <div><label>ENTREGA</label><div class="chips" data-f="ent">${["Delivery Guadalupe","Delivery Chepén","Otro lugar"].map(x=>`<button class="${cust.ent===x?"on":""}">${x}</button>`).join("")}</div></div>
     <div><label>DIRECCIÓN O REFERENCIA (OPCIONAL)</label><input id="fDir" placeholder="Calle, número, referencia" value="${cust.dir.replace(/"/g,"&quot;")}"></div>
