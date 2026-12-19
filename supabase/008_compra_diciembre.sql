@@ -13,7 +13,7 @@ declare
     {"nombre":"Bon Bon","marca":"Armaf","categoria":"Perfume","para":"Unisex","ml":100,"precio":179,"stockMin":1,
      "descripcion":"Frutal floral goloso: mandarina, manzana verde, papaya, peonía, almizcle y sándalo.","cant":2,"costo":125},
     {"nombre":"Set Pride Collection 5 x 20 ml","marca":"Lattafa","categoria":"Set","para":"Unisex","ml":100,"precio":179,"stockMin":1,
-     "descripcion":"Cinco perfumes Lattafa Pride de 20 ml en caja de regalo.","cant":2,"costo":115},
+     "descripcion":"Nebras, Art of Wood, Art of Universe, Ansaam Gold y Kashan en 20 ml.","cant":2,"costo":115},
     {"nombre":"Set My Yara Collection 4 x 25 ml","marca":"Lattafa","categoria":"Set","para":"Damas","ml":100,"precio":199,"stockMin":1,
      "descripcion":"Yara, Yara Moi, Yara Tous y Yara Candy en 25 ml.","cant":1,"costo":130}
   ]'::jsonb;
