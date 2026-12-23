@@ -25,6 +25,7 @@ y solo pueden entrar los dueños con su correo y contraseña.
 | `tarjeta.html` | Tarjeta virtual que ve el cliente (`tarjeta.html?c=CÓDIGO`) |
 | `supabase/002_gastos_separados_socios.sql` | Tablas de gastos, separados y cuentas entre socios |
 | `app.js` | Lógica de la app |
+| `plaza/` | App independiente de ventas de plaza (inventario y venta con foto). Todo se guarda en el teléfono y el reconocimiento corre ahí mismo; no usa Supabase |
 
 ## Puesta en marcha (una sola vez)
 
