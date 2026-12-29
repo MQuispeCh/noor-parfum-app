@@ -24,7 +24,11 @@ begin
   end if;
 
   for r in select * from jsonb_array_elements(lista) loop
-    select id into cod from public.productos where lower(data->>'nombre') = lower(r->>'nombre') limit 1;
+    select id into cod from public.productos where lower(data->>'nombre') = lower(r->>'nombre')
+       or (r->>'nombre' like '%Pride%' and data->>'nombre' ~* 'pri(d|m)e.*collection')
+       or (r->>'nombre' like '%Yara%' and data->>'nombre' ~* '(mini|my) yara')
+       or (r->>'nombre' = 'Bon Bon' and data->>'nombre' ~* 'bo[nm] ?bo[nm]')
+       or (r->>'nombre' = 'Art of Universe' and data->>'nombre' ~* 'universe') limit 1;
     if cod is null then
       select 'P' || lpad((coalesce(max(substring(id from 2)::int), 0) + 1)::text, 2, '0') into cod
         from public.productos where id ~ '^P[0-9]+$';
